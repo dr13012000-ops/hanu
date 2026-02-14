@@ -1,0 +1,256 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Hanu ❣️</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap');
+
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+}
+
+/* Main Card Wrapper */
+.container {
+    position: relative;
+    width: 300px;
+    height: 400px;
+    border-radius: 20px;
+    overflow: hidden; /* THIS FIXES THE WHITE BLEED */
+}
+
+/* Hidden Card */
+.secret-card {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: white;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Question Text */
+.secret-card h1 {
+    font-family: 'Pacifico', cursive;
+    color: #ff4d6d;
+    font-size: 1.6rem;
+    margin-bottom: 30px;
+}
+
+/* YES Button */
+.yes {
+    background-color: #ff4d6d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-weight: bold;
+    position: absolute;
+    transition: 0.25s;
+}
+
+/* Scratch Layer */
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    z-index: 2;
+}
+
+/* Popup */
+.love-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: white;
+    width: 85%;
+    max-width: 350px;
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(255, 0, 100, 0.3);
+    z-index: 999;
+    transition: 0.4s ease;
+}
+
+.love-popup.show {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.love-popup h2 {
+    color: #ff4d6d;
+    font-family: 'Pacifico', cursive;
+}
+
+.overlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    top: 0;
+    left: 0;
+    display: none;
+    z-index: 998;
+}
+
+.overlay.show {
+    display: block;
+}
+
+/* Floating hearts */
+.heart {
+    position: fixed;
+    animation: floatUp 5s linear infinite;
+    font-size: 20px;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(100vh); opacity: 1; }
+    100% { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* Confetti */
+.confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to { transform: translateY(100vh) rotate(720deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="secret-card">
+        <h1>Will you be my valentine Hanu ❣️?</h1>
+        <button class="yes" id="yesBtn">YES!</button>
+    </div>
+    <canvas id="scratchCard"></canvas>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="love-popup" id="lovePopup">
+<h2>Happy Valentine's Day 💋</h2>
+<p>
+Happy Valentine's Day to my Hanu Bubu 💋 iloveyouhanu ❣️ I'm grateful to have you in my life ✨  
+You're my sweetie pie 🥧 my cupcake 🧁 my Lil safeed Hathi, my love 😘💕  
+thoda kam hai toh time ka issue hoga toh thoda sambhal Lena 2 3 din 🥲  
+aapne hi liye paiso ka jugad chalu hai taki internship sukoon se nikle 🥹  
+I know you understand my bubu ok bye love you ❣️
+</p>
+</div>
+
+<script>
+const canvas = document.getElementById('scratchCard');
+const ctx = canvas.getContext('2d');
+const yesBtn = document.getElementById("yesBtn");
+const popup = document.getElementById("lovePopup");
+const overlay = document.getElementById("overlay");
+
+let tapCount = 0;
+
+canvas.width = 300;
+canvas.height = 400;
+
+/* Scratch Cover */
+ctx.fillStyle = "#ff4d6d";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.font = "28px Pacifico";
+ctx.fillStyle = "white";
+ctx.textAlign = "center";
+ctx.fillText("Scratch Me 💖", canvas.width/2, canvas.height/2);
+
+/* Scratch */
+let isDrawing = false;
+canvas.addEventListener("touchstart", () => isDrawing = true);
+canvas.addEventListener("touchmove", e => {
+    if (!isDrawing) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.touches[0].clientX - rect.left;
+    const y = e.touches[0].clientY - rect.top;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 25, 0, Math.PI*2);
+    ctx.fill();
+});
+canvas.addEventListener("touchend", () => {
+    isDrawing = false;
+    canvas.style.display = "none";
+});
+
+/* 10 Tap Teasing */
+yesBtn.addEventListener("touchstart", function(e) {
+    e.preventDefault();
+    tapCount++;
+
+    if (tapCount < 10) {
+        const maxX = 240;
+        const maxY = 330;
+        yesBtn.style.left = Math.random() * maxX + "px";
+        yesBtn.style.top = Math.random() * maxY + "px";
+    } else {
+        openLove();
+    }
+});
+
+function openLove() {
+    createConfetti();
+    popup.classList.add("show");
+    overlay.classList.add("show");
+}
+
+/* Confetti */
+function createConfetti() {
+    const colors = ['#ff4d6d', '#ffb3c1', '#f2d74e', '#ffffff'];
+    for (let i = 0; i < 60; i++) {
+        const conf = document.createElement('div');
+        conf.classList.add('confetti');
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.top = '-10px';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.animationDuration = Math.random() * 3 + 2 + 's';
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 5000);
+    }
+}
+
+/* Floating hearts */
+setInterval(() => {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+}, 800);
+
+</script>
+
+</body>
+</html>
